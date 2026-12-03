@@ -535,6 +535,7 @@
 .extra-row .mini-tile{width:auto;height:auto;flex:0 0 72px;font-size:.66rem}.extra-row .mini-tile span{padding:0 3px}
 .st-badge{display:block;margin-top:2px;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--rose-2);font-weight:600}
 .more-styles{margin:14px 0 0;font-size:.86rem;color:#6c5c56;line-height:1.5}.more-styles a,.gallery-style-note a{color:var(--rose-2);text-decoration:underline}.gallery-style-note{margin:14px 0 0;font-size:.88rem;background:var(--cream);border:1px solid var(--line);padding:10px 12px}.style-grid{grid-template-columns:repeat(4,minmax(0,1fr)) !important}
+.more-designs-btn{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:16px;background:#fff;border:1px solid var(--line);padding:12px 14px;font-size:.9rem;color:var(--ink);font-family:inherit;cursor:pointer}.more-designs-btn.has-pick{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}.more-designs-btn .md-caret{transition:transform .2s}.more-designs-btn.open .md-caret{transform:rotate(180deg)}.more-designs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}.more-designs[hidden]{display:none}.md-tile{display:flex;flex-direction:column;gap:3px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:0 0 8px;overflow:hidden;cursor:pointer;text-align:center;font-family:inherit;color:var(--ink)}.md-tile img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;margin-bottom:4px}.md-name{font-size:.8rem;font-weight:600;padding:0 4px}.md-desc{font-size:.66rem;color:#6c5c56;line-height:1.25;padding:0 5px}.md-tile.selected{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}.md-foot{grid-column:1/-1;margin:4px 0 0;font-size:.82rem;color:#6c5c56}.md-foot a{color:var(--rose-2);text-decoration:underline}@media(max-width:560px){.more-designs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -641,7 +642,8 @@
         <div class="step-head"><span class="step-num">1</span><span class="field-label">Pearl style — <strong id="style-name">Classicé</strong></span></div>
         <div class="style-grid" id="style-grid"></div>
         <p class="gallery-style-note" id="gallery-style-note" hidden></p>
-        <p class="more-styles">Want a different look? <a href="gallery.html#styles">See every design in the gallery</a>, then tap the one you love, or describe it in your notes.</p>
+        <button type="button" class="more-designs-btn" id="more-designs-btn" aria-expanded="false" aria-controls="more-designs"><span id="more-designs-label">See more designs</span> <span class="md-caret">▾</span></button>
+        <div class="more-designs" id="more-designs" hidden></div>
         
       </div>
 
@@ -1231,13 +1233,21 @@ function bulkRate(n){ for (var i = 0; i < BULK_TIERS.length; i++) if (n >= BULK_
   }
   FEATURED.forEach(function(id){ var st = styleById(id); tile(id, st.name, st.img).addEventListener('click', function(){ selectStyle(id); }); });
   var popTile = grid.querySelector('[data-style="rosecrystal"]');
+  /* MORE DESIGNS: every style not in FEATURED shows here as a photo tile, so customers can pick any design without leaving the page */
+  var mdBtn = document.getElementById('more-designs-btn'), mdWrap = document.getElementById('more-designs'), mdLabel = document.getElementById('more-designs-label');
+  var MORE = STYLES.filter(function(st){ return FEATURED.indexOf(st.id) < 0; });
+  mdWrap.innerHTML = MORE.map(function(st){ return '<button type="button" class="md-tile" data-style="' + st.id + '"><img src="' + st.img + '" alt="" loading="lazy"><span class="md-name">' + st.name + '</span><span class="md-desc">' + st.desc + '</span></button>'; }).join('') + '<p class="md-foot">Want to see them on pets first? <a href="gallery.html#styles">Browse the gallery</a></p>';
+  mdLabel.textContent = 'See ' + MORE.length + ' more designs';
+  function setMore(open){ mdWrap.hidden = !open; mdBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); mdBtn.classList.toggle('open', open); }
+  mdBtn.addEventListener('click', function(){ setMore(mdWrap.hidden); });
+  mdWrap.querySelectorAll('.md-tile').forEach(function(t){ t.addEventListener('click', function(){ selectStyle(t.dataset.style); }); });
   if (popTile) { var popBadge = document.createElement('span'); popBadge.className = 'st-badge'; popBadge.textContent = 'Most popular'; popTile.appendChild(popBadge); }
   document.addEventListener('click', function(e){ if (e.target && e.target.id === 'gallery-style-clear') { e.preventDefault(); selectStyle('classic'); } });
   function selectStyle(id){
     var s = styleById(id); state.style = id;
     var isCustom = FEATURED.indexOf(id) < 0;
     grid.querySelectorAll('.style-tile').forEach(function(el){ el.classList.toggle('selected', el.dataset.style === id); });
-    var gNote = document.getElementById('gallery-style-note'); gNote.hidden = !isCustom; if (isCustom) gNote.innerHTML = 'Gallery design: <b>' + s.name + '</b>. <a href="#" id="gallery-style-clear">Choose a different style</a>';
+    if (typeof mdWrap !== 'undefined') { mdWrap.querySelectorAll('.md-tile').forEach(function(t){ t.classList.toggle('selected', t.dataset.style === id); }); mdBtn.classList.toggle('has-pick', isCustom); mdLabel.textContent = isCustom ? 'More designs: ' + s.name : 'See ' + MORE.length + ' more designs'; if (isCustom) setMore(true); }
     document.getElementById('style-name').textContent = s.name + ' · ' + s.desc;
     var main = document.getElementById('main-photo');
     main.src = s.img; main.alt = s.name + ' pearl stretch pet necklace — ' + s.desc;
