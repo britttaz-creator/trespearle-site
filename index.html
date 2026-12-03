@@ -539,6 +539,7 @@
 .more-designs{display:block !important}.more-designs[hidden]{display:none !important}.md-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:3px 3px 8px;-webkit-overflow-scrolling:touch}.md-row .md-tile{flex:0 0 108px;scroll-snap-align:start}.md-build{border:2px dashed var(--rose-2) !important;background:var(--cream) !important}.md-plus{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1/1;font-family:Georgia,serif;font-size:2.6rem;color:var(--rose-2);margin-bottom:4px}.md-build .md-name{color:var(--rose-2)}.md-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}.md-swipe{color:#6c5c56;font-size:.78rem}
 .product>*{min-width:0}.builder,.step,.more-designs{min-width:0;max-width:100%}.md-row{max-width:100%}
 .md-strip{display:flex;gap:10px;align-items:stretch}.md-strip .md-row{flex:1;min-width:0}.md-row .md-tile{flex:0 0 96px}.md-strip>.md-build{flex:0 0 96px;margin:3px 3px 8px 0;position:relative;box-shadow:-10px 0 12px -8px rgba(0,0,0,.18)}
+.custom-build-req{background:var(--cream);border-left:3px solid var(--rose-2);padding:10px 12px;margin:0 0 10px;font-size:.88rem;line-height:1.5;color:#4a3d38}.custom-build-req a{color:var(--rose-2);text-decoration:underline}.custom-ack{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:.86rem;color:#4a3d38;cursor:pointer}.custom-ack[hidden]{display:none}.custom-ack input{margin-top:3px}
 </style>
 </head>
 <body>
@@ -693,8 +694,10 @@
       <!-- step 4 -->
       <div class="step" id="notes-step">
         <div class="step-head"><span class="step-num">4</span><span class="field-label">Notes</span></div>
-        <div class="custom-note">Anything else we should know? Spacer colors, your pet’s name, a special request.</div>
+        <div class="custom-note" id="notes-intro">Anything else we should know? Spacer colors, your pet’s name, a special request.</div>
+<div class="custom-build-req" id="custom-build-req" hidden><b>Building your own? Please be very specific.</b> Tell us your pearl colors, accents, spacers and any charm, or name a necklace from our <a href="gallery.html#styles" target="_blank" rel="noopener">gallery</a> and what you’d like changed.</div>
 <textarea id="order-notes" rows="3" maxlength="200" placeholder="e.g. Gold spacers please. For Stevie, my 9 lb mini dachshund."></textarea>
+<label class="custom-ack" id="custom-ack-wrap" hidden><input type="checkbox" id="custom-ack"><span>I understand custom orders are <b>non-refundable</b>.</span></label>
       </div>
 
       <div class="atc-row">
@@ -1254,7 +1257,7 @@ function bulkRate(n){ for (var i = 0; i < BULK_TIERS.length; i++) if (n >= BULK_
     var s = styleById(id); state.style = id;
     var isCustom = FEATURED.indexOf(id) < 0;
     grid.querySelectorAll('.style-tile').forEach(function(el){ el.classList.toggle('selected', el.dataset.style === id); });
-    if (typeof mdWrap !== 'undefined') { mdWrap.querySelectorAll('.md-tile').forEach(function(t){ t.classList.toggle('selected', t.dataset.style === id); }); mdBtn.classList.toggle('has-pick', isCustom); mdLabel.textContent = isCustom ? (id === 'custom' ? 'Build your own: describe it in your notes' : 'More designs: ' + s.name) : 'See ' + (MORE.length - 1) + ' more designs or build your own'; if (isCustom) setMore(true); var on = document.getElementById('order-notes'); if (on) on.placeholder = id === 'custom' ? 'Describe your design: pearl colors, accents, spacers. For Stevie, my 9 lb mini dachshund.' : 'e.g. Gold spacers please. For Stevie, my 9 lb mini dachshund.'; }
+    if (typeof mdWrap !== 'undefined') { mdWrap.querySelectorAll('.md-tile').forEach(function(t){ t.classList.toggle('selected', t.dataset.style === id); }); mdBtn.classList.toggle('has-pick', isCustom); mdLabel.textContent = isCustom ? (id === 'custom' ? 'Build your own: describe it in your notes' : 'More designs: ' + s.name) : 'See ' + (MORE.length - 1) + ' more designs or build your own'; if (isCustom) setMore(true); var on = document.getElementById('order-notes'), isBuild = id === 'custom'; if (on) on.placeholder = isBuild ? 'e.g. Like the Bijou in the gallery, but lavender pearls with gold spacers and a heart charm.' : 'e.g. Gold spacers please. For Stevie, my 9 lb mini dachshund.'; ['custom-build-req','custom-ack-wrap'].forEach(function(x){ var el = document.getElementById(x); if (el) el.hidden = !isBuild; }); var ni = document.getElementById('notes-intro'); if (ni) ni.hidden = isBuild; }
     document.getElementById('style-name').textContent = s.name + ' · ' + s.desc;
     var main = document.getElementById('main-photo');
     main.src = s.img; main.alt = s.name + ' pearl stretch pet necklace — ' + s.desc;
@@ -1389,7 +1392,7 @@ function qtySave(){ var el = document.getElementById('qty-save'); if (!el) retur
     if (item.charm === 'custom') return (item.charmChoice && item.charmChoice !== 'other' && window.TP_CHARMS[item.charmChoice]) ? window.TP_CHARMS[item.charmChoice].name + ' charm' : 'Custom charm';
     return '';
   }
-  function itemTitle(item){ return item.styleName + ' Pearl Necklace'; }
+  function itemTitle(item){ return item.style === 'custom' ? 'Custom Pearl Necklace (non-refundable)' : item.styleName + ' Pearl Necklace'; }
   function itemMeta(item){
     var bits = ['Size ' + item.size];
     var c = charmLabel(item); if (c) bits.push(c + (item.charmColor ? ' (' + item.charmColor + ')' : ''));
@@ -1403,7 +1406,8 @@ if (item.extras && item.extras.length) bits.push('Extra charm' + (item.extras.le
     if (state.charm === 'birthstone' && !state.month){ flash('birthstone-wrap', 'Please choose a birth month.'); return false; }
     if (state.charm === 'custom' && state.charmChoice === 'other' && !state.note.trim()){ flash('notes-step', 'Please describe the charm you’d like in your notes.'); return false; }
     if (state.charm !== 'none' && state.extras.some(function(e){ return e.cat === 'other'; }) && !state.note.trim()){ flash('notes-step', 'Please describe your extra charm in your notes.'); return false; }
-if (state.style === 'custom' && !state.note.trim()){ flash('notes-step', 'Please describe your custom colors in your notes.'); return false; }
+if (state.style === 'custom' && state.note.trim().length < 15){ flash('notes-step', 'Please describe your design in detail, or name a necklace from the gallery.'); document.getElementById('order-notes').focus(); return false; }
+if (state.style === 'custom' && !document.getElementById('custom-ack').checked){ flash('notes-step', 'Please confirm you understand custom orders are non-refundable.'); return false; }
     return true;
   }
   function flash(id, msg){
