@@ -1231,7 +1231,7 @@ function bulkRate(n){ for (var i = 0; i < BULK_TIERS.length; i++) if (n >= BULK_
     grid.appendChild(b); return b;
   }
   FEATURED.forEach(function(id){ var st = styleById(id); tile(id, st.name, st.img).addEventListener('click', function(){ selectStyle(id); }); });
-  var customTile = tile('__custom', 'Custom', 'assets/style-ombre.jpg', ' custom-tile');
+  var customTile = tile('__custom', 'Custom', 'assets/style-popular-pink.jpg', ' custom-tile');
   customTile.querySelector('.st-name').innerHTML = 'Custom <span class="caret">▾</span>';
   var customWrap = document.getElementById('custom-style-wrap'), customSel = document.getElementById('custom-style');
   customSel.innerHTML = STYLES.filter(function(st){ return FEATURED.indexOf(st.id) < 0; }).map(function(st){
