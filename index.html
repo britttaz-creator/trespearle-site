@@ -541,6 +541,7 @@
 .md-strip{display:flex;gap:10px;align-items:stretch}.md-strip .md-row{flex:1;min-width:0}.md-row .md-tile{flex:0 0 96px}.md-strip>.md-build{flex:0 0 96px;margin:3px 3px 8px 0;position:relative;box-shadow:-10px 0 12px -8px rgba(0,0,0,.18)}
 .custom-build-req{background:var(--cream);border-left:3px solid var(--rose-2);padding:10px 12px;margin:0 0 10px;font-size:.88rem;line-height:1.5;color:#4a3d38}.custom-build-req a{color:var(--rose-2);text-decoration:underline}.custom-ack{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:.86rem;color:#4a3d38;cursor:pointer}.custom-ack[hidden]{display:none}.custom-ack input{margin-top:3px}
 .md-ref{margin:8px 0 0;font-size:.86rem;color:#4a3d38;line-height:1.5;background:var(--cream);border-left:3px solid var(--rose-2);padding:9px 12px}.md-ref a{color:var(--rose-2);text-decoration:underline}
+#style-grid.style-grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important;max-width:340px}.style-grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important}.md-price{font-size:.74rem;font-weight:600;color:var(--ink);margin-top:2px}.md-tile .st-badge{margin:2px 0 0}
 </style>
 </head>
 <body>
@@ -976,11 +977,13 @@
      PRODUCT OPTIONS — edit this list to add/remove styles.
      img: photo shown when selected. dots: swatch colors.
      ========================================================= */
-  var FEATURED = ['classic','rose','noir','rosecrystal'];  /* the 4 tiles shown in the shop; every other design lives in the gallery */
+  var FEATURED = ['classic','rose','noir'];  /* the main tiles ($22). Every other design shows under "See more designs" at the fancy price */
+  var FANCY_UPCHARGE = 3;  /* more designs cost $25: $22 + $3 */
+  function styleExtra(id){ return FEATURED.indexOf(id) < 0 ? FANCY_UPCHARGE : 0; }
   var STYLES = [
     {id:'classic',     name:'Classicé',    desc:'Ivory faux pearls',                              img:'assets/product-classic.jpg',    dots:['#f4efe6','#e9e1d3']},
     {id:'rose',        name:'Rosé',        desc:'Blush faux pearls',                              img:'assets/product-rose.jpg',       dots:['#f2a7b0','#e9e4f5']},
-    {id:'noir',        name:'Noiré',       desc:'Ivory + midnight faux pearls',                   img:'assets/product-noir.jpg',       dots:['#f4efe6','#1d1b22']},
+    {id:'noir',        name:'Noiré',       desc:'Midnight black faux pearls',                     img:'assets/product-noir.jpg',       dots:['#1d1b22','#2b2933']},
     {id:'rosecrystal', name:'Rosé Crystal', desc:'Blush pearls + iridescent crystals',            img:'assets/style-rose.jpg',         dots:['#f2a7b0','#e9e4f5']},
     {id:'noircoeur',   name:'Noiré Heart', desc:'Ivory + onyx pearls, heart charm',               img:'assets/style-noir.jpg',         dots:['#f4efe6','#1d1b22']},
     {id:'parisienne',  name:'Parisienne',  desc:'Ivory, blush + onyx with gold rondelles',        img:'assets/style-parisienne.jpg',   dots:['#f4efe6','#f2a7b0','#1d1b22']},
@@ -1239,26 +1242,26 @@ function bulkRate(n){ for (var i = 0; i < BULK_TIERS.length; i++) if (n >= BULK_
     grid.appendChild(b); return b;
   }
   FEATURED.forEach(function(id){ var st = styleById(id); tile(id, st.name, st.img).addEventListener('click', function(){ selectStyle(id); }); });
-  var popTile = grid.querySelector('[data-style="rosecrystal"]');
   /* MORE DESIGNS: every style not in FEATURED shows here as a photo tile, so customers can pick any design without leaving the page */
   var mdBtn = document.getElementById('more-designs-btn'), mdWrap = document.getElementById('more-designs'), mdLabel = document.getElementById('more-designs-label');
   var MORE = STYLES.filter(function(st){ return FEATURED.indexOf(st.id) < 0 && st.id !== 'custom'; });
   MORE.sort(function(a, b){ return (a.id === 'custom') - (b.id === 'custom'); }); /* Build your own always last */
   mdWrap.innerHTML = '<div class="md-strip"><div class="md-row">' + MORE.filter(function(st){ return st.id !== 'custom'; }).map(function(st){
-    return '<button type="button" class="md-tile" data-style="' + st.id + '"><img src="' + st.img + '" alt="" loading="lazy"><span class="md-name">' + st.name + '</span><span class="md-desc">' + st.desc + '</span></button>'; }).join('') + '</div>' +
+    return '<button type="button" class="md-tile" data-style="' + st.id + '"><img src="' + st.img + '" alt="" loading="lazy"><span class="md-name">' + st.name + '</span><span class="md-desc">' + st.desc + '</span><span class="md-price">$' + (BASE_PRICE + FANCY_UPCHARGE) + '</span></button>'; }).join('') + '</div>' +
     '</div>' +
     '<p class="md-foot"><span class="md-swipe">Scroll for more →</span></p><p class="md-ref">Saw one you love in our <a href="gallery.html#styles" target="_blank" rel="noopener">gallery</a> or on <a href="https://www.instagram.com/trespearle/" target="_blank" rel="noopener">Instagram</a>? Pick the closest design here and tell us which one in your notes.</p>';
-  mdLabel.textContent = 'See ' + MORE.length + ' more designs';
+  mdLabel.textContent = 'See ' + MORE.length + ' more designs ($' + (BASE_PRICE + FANCY_UPCHARGE) + ')';
   function setMore(open){ mdWrap.hidden = !open; mdBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); mdBtn.classList.toggle('open', open); }
   mdBtn.addEventListener('click', function(){ setMore(mdWrap.hidden); });
   mdWrap.querySelectorAll('.md-tile').forEach(function(t){ t.addEventListener('click', function(){ selectStyle(t.dataset.style); }); });
+  var popTile = mdWrap.querySelector('[data-style="rosecrystal"]');
   if (popTile) { var popBadge = document.createElement('span'); popBadge.className = 'st-badge'; popBadge.textContent = 'Most popular'; popTile.appendChild(popBadge); }
   document.addEventListener('click', function(e){ if (e.target && e.target.id === 'gallery-style-clear') { e.preventDefault(); selectStyle('classic'); } });
   function selectStyle(id){
     var s = styleById(id); state.style = id;
     var isCustom = FEATURED.indexOf(id) < 0;
     grid.querySelectorAll('.style-tile').forEach(function(el){ el.classList.toggle('selected', el.dataset.style === id); });
-    if (typeof mdWrap !== 'undefined') { mdWrap.querySelectorAll('.md-tile').forEach(function(t){ t.classList.toggle('selected', t.dataset.style === id); }); mdBtn.classList.toggle('has-pick', isCustom); mdLabel.textContent = isCustom ? 'More designs: ' + s.name : 'See ' + MORE.length + ' more designs'; if (isCustom) setMore(true); var on = document.getElementById('order-notes'), isBuild = id === 'custom'; if (on) on.placeholder = isBuild ? 'e.g. Like the Bijou in the gallery, but lavender pearls with gold spacers and a heart charm.' : 'e.g. Gold spacers please. For Stevie, my 9 lb mini dachshund.'; ['custom-build-req','custom-ack-wrap'].forEach(function(x){ var el = document.getElementById(x); if (el) el.hidden = !isBuild; }); var ni = document.getElementById('notes-intro'); if (ni) ni.hidden = isBuild; }
+    if (typeof mdWrap !== 'undefined') { mdWrap.querySelectorAll('.md-tile').forEach(function(t){ t.classList.toggle('selected', t.dataset.style === id); }); mdBtn.classList.toggle('has-pick', isCustom); mdLabel.textContent = isCustom ? 'More designs: ' + s.name : 'See ' + MORE.length + ' more designs ($' + (BASE_PRICE + FANCY_UPCHARGE) + ')'; if (isCustom) setMore(true); var on = document.getElementById('order-notes'), isBuild = id === 'custom'; if (on) on.placeholder = isBuild ? 'e.g. Like the Bijou in the gallery, but lavender pearls with gold spacers and a heart charm.' : 'e.g. Gold spacers please. For Stevie, my 9 lb mini dachshund.'; ['custom-build-req','custom-ack-wrap'].forEach(function(x){ var el = document.getElementById(x); if (el) el.hidden = !isBuild; }); var ni = document.getElementById('notes-intro'); if (ni) ni.hidden = isBuild; }
     document.getElementById('style-name').textContent = s.name + ' · ' + s.desc;
     var main = document.getElementById('main-photo');
     main.src = s.img; main.alt = s.name + ' pearl stretch pet necklace — ' + s.desc;
@@ -1359,7 +1362,7 @@ syncOtherHint();
   document.getElementById('qty-minus').addEventListener('click', function(){ state.qty = Math.max(1, state.qty - 1); qtyVal.textContent = state.qty; qtySave(); });
   document.getElementById('qty-plus').addEventListener('click', function(){ state.qty++; qtyVal.textContent = state.qty; qtySave(); });
   function charmCount(){ return state.charm === 'none' ? 0 : 1 + state.extras.length; }
-function unitPrice(){ return BASE_PRICE + state.delta + charmCount() * CHARM_PRICE; }
+function unitPrice(){ return BASE_PRICE + styleExtra(state.style) + state.delta + charmCount() * CHARM_PRICE; }
 function cartCount(){ return loadCart().reduce(function(t, it){ return t + it.qty; }, 0); }
 function qtySave(){ var el = document.getElementById('qty-save'); if (!el) return; var n = cartCount() + state.qty, r = bulkRate(n); el.textContent = r ? ('🎉 ' + Math.round(r * 100) + '% off applies at checkout (' + n + ' necklaces)') : 'Add a 2nd necklace (any style) and save 10%'; }
   function updatePrice(){
@@ -1368,7 +1371,7 @@ function qtySave(){ var el = document.getElementById('qty-save'); if (!el) retur
     document.getElementById('unit-total').textContent = p;
     document.getElementById('sticky-total').textContent = p; qtySave();
     var cpn = document.getElementById('charm-price-note'), cc = charmCount();
-    if (cpn) cpn.innerHTML = cc ? ('Necklace $' + (BASE_PRICE + state.delta).toFixed(2) + ' + ' + cc + ' charm' + (cc > 1 ? 's' : '') + ' × $' + CHARM_PRICE + ' = <b>' + p + '</b>') : '';
+    if (cpn) cpn.innerHTML = cc ? ('Necklace $' + (BASE_PRICE + styleExtra(state.style) + state.delta).toFixed(2) + ' + ' + cc + ' charm' + (cc > 1 ? 's' : '') + ' × $' + CHARM_PRICE + ' = <b>' + p + '</b>') : '';
     var atc = document.getElementById('add-to-cart'); if (atc) atc.textContent = 'Add to Cart · ' + p;
   }
 
@@ -1472,7 +1475,7 @@ openDrawer();
     if (!sibEl) return;
     var cart = loadCart(), base = cart[upIdx];
     var d = parseFloat(sibEl.dataset.delta);
-    cart.push({style:base.style, styleName:base.styleName, img:base.img, size:sibEl.dataset.size, delta:d, charm:'none', month:'', note:'', qty:1, unitPrice:BASE_PRICE + d});
+    cart.push({style:base.style, styleName:base.styleName, img:base.img, size:sibEl.dataset.size, delta:d, charm:'none', month:'', note:'', qty:1, unitPrice:BASE_PRICE + styleExtra(base.style) + d});
     saveCart(cart); closeUpsell(true);
   });
   document.getElementById('upsell-sib-no').addEventListener('click', function(){ closeUpsell(true); });
