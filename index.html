@@ -540,6 +540,7 @@
 .product>*{min-width:0}.builder,.step,.more-designs{min-width:0;max-width:100%}.md-row{max-width:100%}
 .md-strip{display:flex;gap:10px;align-items:stretch}.md-strip .md-row{flex:1;min-width:0}.md-row .md-tile{flex:0 0 96px}.md-strip>.md-build{flex:0 0 96px;margin:3px 3px 8px 0;position:relative;box-shadow:-10px 0 12px -8px rgba(0,0,0,.18)}
 .custom-build-req{background:var(--cream);border-left:3px solid var(--rose-2);padding:10px 12px;margin:0 0 10px;font-size:.88rem;line-height:1.5;color:#4a3d38}.custom-build-req a{color:var(--rose-2);text-decoration:underline}.custom-ack{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:.86rem;color:#4a3d38;cursor:pointer}.custom-ack[hidden]{display:none}.custom-ack input{margin-top:3px}
+.md-ref{margin:8px 0 0;font-size:.86rem;color:#4a3d38;line-height:1.5;background:var(--cream);border-left:3px solid var(--rose-2);padding:9px 12px}.md-ref a{color:var(--rose-2);text-decoration:underline}
 </style>
 </head>
 <body>
@@ -1241,13 +1242,13 @@ function bulkRate(n){ for (var i = 0; i < BULK_TIERS.length; i++) if (n >= BULK_
   var popTile = grid.querySelector('[data-style="rosecrystal"]');
   /* MORE DESIGNS: every style not in FEATURED shows here as a photo tile, so customers can pick any design without leaving the page */
   var mdBtn = document.getElementById('more-designs-btn'), mdWrap = document.getElementById('more-designs'), mdLabel = document.getElementById('more-designs-label');
-  var MORE = STYLES.filter(function(st){ return FEATURED.indexOf(st.id) < 0; });
+  var MORE = STYLES.filter(function(st){ return FEATURED.indexOf(st.id) < 0 && st.id !== 'custom'; });
   MORE.sort(function(a, b){ return (a.id === 'custom') - (b.id === 'custom'); }); /* Build your own always last */
   mdWrap.innerHTML = '<div class="md-strip"><div class="md-row">' + MORE.filter(function(st){ return st.id !== 'custom'; }).map(function(st){
     return '<button type="button" class="md-tile" data-style="' + st.id + '"><img src="' + st.img + '" alt="" loading="lazy"><span class="md-name">' + st.name + '</span><span class="md-desc">' + st.desc + '</span></button>'; }).join('') + '</div>' +
-    '<button type="button" class="md-tile md-build" data-style="custom"><span class="md-plus">+</span><span class="md-name">Build your own</span><span class="md-desc">Pick your colors, tell us in your notes</span></button></div>' +
-    '<p class="md-foot"><span class="md-swipe">Scroll for more →</span> <span>Want to see them on pets first? <a href="gallery.html#styles">Browse the gallery</a></span></p>';
-  mdLabel.textContent = 'See ' + (MORE.length - 1) + ' more designs or build your own';
+    '</div>' +
+    '<p class="md-foot"><span class="md-swipe">Scroll for more →</span></p><p class="md-ref">Saw one you love in our <a href="gallery.html#styles" target="_blank" rel="noopener">gallery</a> or on <a href="https://www.instagram.com/trespearle/" target="_blank" rel="noopener">Instagram</a>? Pick the closest design here and tell us which one in your notes.</p>';
+  mdLabel.textContent = 'See ' + MORE.length + ' more designs';
   function setMore(open){ mdWrap.hidden = !open; mdBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); mdBtn.classList.toggle('open', open); }
   mdBtn.addEventListener('click', function(){ setMore(mdWrap.hidden); });
   mdWrap.querySelectorAll('.md-tile').forEach(function(t){ t.addEventListener('click', function(){ selectStyle(t.dataset.style); }); });
@@ -1257,7 +1258,7 @@ function bulkRate(n){ for (var i = 0; i < BULK_TIERS.length; i++) if (n >= BULK_
     var s = styleById(id); state.style = id;
     var isCustom = FEATURED.indexOf(id) < 0;
     grid.querySelectorAll('.style-tile').forEach(function(el){ el.classList.toggle('selected', el.dataset.style === id); });
-    if (typeof mdWrap !== 'undefined') { mdWrap.querySelectorAll('.md-tile').forEach(function(t){ t.classList.toggle('selected', t.dataset.style === id); }); mdBtn.classList.toggle('has-pick', isCustom); mdLabel.textContent = isCustom ? (id === 'custom' ? 'Build your own: describe it in your notes' : 'More designs: ' + s.name) : 'See ' + (MORE.length - 1) + ' more designs or build your own'; if (isCustom) setMore(true); var on = document.getElementById('order-notes'), isBuild = id === 'custom'; if (on) on.placeholder = isBuild ? 'e.g. Like the Bijou in the gallery, but lavender pearls with gold spacers and a heart charm.' : 'e.g. Gold spacers please. For Stevie, my 9 lb mini dachshund.'; ['custom-build-req','custom-ack-wrap'].forEach(function(x){ var el = document.getElementById(x); if (el) el.hidden = !isBuild; }); var ni = document.getElementById('notes-intro'); if (ni) ni.hidden = isBuild; }
+    if (typeof mdWrap !== 'undefined') { mdWrap.querySelectorAll('.md-tile').forEach(function(t){ t.classList.toggle('selected', t.dataset.style === id); }); mdBtn.classList.toggle('has-pick', isCustom); mdLabel.textContent = isCustom ? 'More designs: ' + s.name : 'See ' + MORE.length + ' more designs'; if (isCustom) setMore(true); var on = document.getElementById('order-notes'), isBuild = id === 'custom'; if (on) on.placeholder = isBuild ? 'e.g. Like the Bijou in the gallery, but lavender pearls with gold spacers and a heart charm.' : 'e.g. Gold spacers please. For Stevie, my 9 lb mini dachshund.'; ['custom-build-req','custom-ack-wrap'].forEach(function(x){ var el = document.getElementById(x); if (el) el.hidden = !isBuild; }); var ni = document.getElementById('notes-intro'); if (ni) ni.hidden = isBuild; }
     document.getElementById('style-name').textContent = s.name + ' · ' + s.desc;
     var main = document.getElementById('main-photo');
     main.src = s.img; main.alt = s.name + ' pearl stretch pet necklace — ' + s.desc;
