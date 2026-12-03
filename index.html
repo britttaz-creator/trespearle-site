@@ -533,6 +533,7 @@
 .charm-cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}.charm-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 0 8px !important;background:#fff;border:1px solid var(--line);font-size:.78rem;line-height:1.2;overflow:hidden;border-radius:8px;color:var(--ink)}.charm-tile img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}.charm-tile.other b{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1/1;background:var(--cream);font-family:Georgia,serif;font-size:1.6rem;color:var(--rose-2);font-weight:400}.charm-tile.selected{background:#fff !important;color:var(--ink) !important;box-shadow:0 0 0 2px var(--white),0 0 0 3px var(--ink);border-color:var(--ink)}@media(max-width:560px){.charm-cats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .charm-price-note{margin:12px 0 0;font-size:.9rem;color:#2e7d4f;min-height:1.2em}.charm-price-note b{color:var(--ink)}
 .extra-row .mini-tile{width:auto;height:auto;flex:0 0 72px;font-size:.66rem}.extra-row .mini-tile span{padding:0 3px}
+.st-badge{display:block;margin-top:2px;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--rose-2);font-weight:600}
 </style>
 </head>
 <body>
@@ -1233,6 +1234,7 @@ function bulkRate(n){ for (var i = 0; i < BULK_TIERS.length; i++) if (n >= BULK_
   FEATURED.forEach(function(id){ var st = styleById(id); tile(id, st.name, st.img).addEventListener('click', function(){ selectStyle(id); }); });
   var customTile = tile('__custom', 'Custom', 'assets/style-popular-pink.jpg', ' custom-tile');
   customTile.querySelector('.st-name').innerHTML = 'Custom <span class="caret">▾</span>';
+  var popBadge = document.createElement('span'); popBadge.className = 'st-badge'; popBadge.textContent = 'Most popular'; customTile.appendChild(popBadge);
   var customWrap = document.getElementById('custom-style-wrap'), customSel = document.getElementById('custom-style');
   customSel.innerHTML = STYLES.filter(function(st){ return FEATURED.indexOf(st.id) < 0; }).map(function(st){
     return '<option value="' + st.id + '">' + st.name + (st.id === 'custom' ? '' : ' — ' + st.desc) + '</option>'; }).join('');
