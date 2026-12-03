@@ -1554,15 +1554,33 @@ qtySave();
     add('no_shipping', '2');
     add('return', window.location.origin + '/?order=thanks#thank-you');
     add('cancel_return', window.location.origin + '/#shop');
-    var n = 0;
+    /* ITEMIZED PAYPAL ORDER: each necklace is one line, and each charm is its own $8 line under it,
+       so the PayPal receipt shows exactly what was bought. */
+    var n = 0, pieceNo = 0;
     cart.forEach(function(item){
+      pieceNo++;
+      var tag = 'Necklace ' + pieceNo;
+      var charms = [];
+      if (item.charm === 'custom') {
+        var main = item.charmChoice === 'other' ? 'Custom charm request (see notes)' : charmLabel(item);
+        if (item.charmColor) main += ' (' + item.charmColor + ')';
+        if (item.backup && window.TP_CHARMS[item.backup]) main += ' / Backup: ' + window.TP_CHARMS[item.backup].name;
+        charms.push(main);
+      }
+      (item.extras || []).forEach(function(e){ charms.push(extraName(e) + (typeof e === 'object' && e.cat !== 'other' ? ' charm' : '')); });
+      if (!charms.length && item.charm === 'birthstone') charms.push(charmLabel(item));
       n++;
-      var det = itemMeta(item).filter(function(b){ return b.indexOf('Notes:') !== 0 && b.indexOf('Size ') !== 0; }).join(', ');
-add('item_name_' + n, ('Très Perlé ' + itemTitle(item) + ' — Size ' + item.size).slice(0, 127));
-if (det) { add('on0_' + n, 'Charms'); add('os0_' + n, det.slice(0, 200)); }
-if (item.note) { add('on1_' + n, 'Notes'); add('os1_' + n, item.note.slice(0, 200)); }
-      add('amount_' + n, item.unitPrice.toFixed(2));
+      add('item_name_' + n, (tag + ': Très Perlé ' + itemTitle(item) + ' — Size ' + item.size).slice(0, 127));
+      add('amount_' + n, (item.unitPrice - charms.length * CHARM_PRICE).toFixed(2));
       add('quantity_' + n, item.qty);
+      add('on0_' + n, 'Charms'); add('os0_' + n, (charms.length ? charms.length + ' charm' + (charms.length > 1 ? 's' : '') + ', listed below' : 'No charm'));
+      if (item.note) { add('on1_' + n, 'Notes'); add('os1_' + n, item.note.slice(0, 200)); }
+      charms.forEach(function(c){
+        n++;
+        add('item_name_' + n, (tag + ' charm: ' + c).slice(0, 127));
+        add('amount_' + n, CHARM_PRICE.toFixed(2));
+        add('quantity_' + n, item.qty);
+      });
     });
     if (t.disc > 0) add('discount_amount_cart', t.disc.toFixed(2));
 if (t.ship > 0) { n++; add('item_name_' + n, 'Shipping'); add('amount_' + n, FLAT_SHIP.toFixed(2)); add('quantity_' + n, 1); }
