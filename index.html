@@ -542,6 +542,7 @@
 .custom-build-req{background:var(--cream);border-left:3px solid var(--rose-2);padding:10px 12px;margin:0 0 10px;font-size:.88rem;line-height:1.5;color:#4a3d38}.custom-build-req a{color:var(--rose-2);text-decoration:underline}.custom-ack{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:.86rem;color:#4a3d38;cursor:pointer}.custom-ack[hidden]{display:none}.custom-ack input{margin-top:3px}
 .md-ref{margin:8px 0 0;font-size:.86rem;color:#4a3d38;line-height:1.5;background:var(--cream);border-left:3px solid var(--rose-2);padding:9px 12px}.md-ref a{color:var(--rose-2);text-decoration:underline}
 #style-grid.style-grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important;max-width:340px}.style-grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important}.md-price{font-size:.74rem;font-weight:600;color:var(--ink);margin-top:2px}.md-tile .st-badge{margin:2px 0 0}
+.fancy-charm-hint{background:var(--cream);border-left:3px solid var(--rose-2);padding:9px 12px;margin:0 0 12px;font-size:.86rem;line-height:1.5;color:#4a3d38}.md-pricing{font-size:.78rem;color:#4a3d38}
 </style>
 </head>
 <body>
@@ -670,6 +671,7 @@
       <!-- step 3 -->
       <div class="step">
         <div class="step-head"><span class="step-num">3</span><span class="field-label">Charm</span></div>
+        <p class="fancy-charm-hint" id="fancy-charm-hint" hidden>Love the charm in the photo? Charms aren’t included in the design price. Choose <b>Add a charm (+$8)</b> and pick the closest style.</p>
         <div class="charm-options" id="charm-options">
           <label class="charm-opt"><input type="radio" name="charm" value="none" checked> <span>None</span></label>
           
@@ -1247,9 +1249,9 @@ function bulkRate(n){ for (var i = 0; i < BULK_TIERS.length; i++) if (n >= BULK_
   var MORE = STYLES.filter(function(st){ return FEATURED.indexOf(st.id) < 0 && st.id !== 'custom'; });
   MORE.sort(function(a, b){ return (a.id === 'custom') - (b.id === 'custom'); }); /* Build your own always last */
   mdWrap.innerHTML = '<div class="md-strip"><div class="md-row">' + MORE.filter(function(st){ return st.id !== 'custom'; }).map(function(st){
-    return '<button type="button" class="md-tile" data-style="' + st.id + '"><img src="' + st.img + '" alt="" loading="lazy"><span class="md-name">' + st.name + '</span><span class="md-desc">' + st.desc + '</span><span class="md-price">$' + (BASE_PRICE + FANCY_UPCHARGE) + '</span></button>'; }).join('') + '</div>' +
+    return '<button type="button" class="md-tile" data-style="' + st.id + '"><img src="' + st.img + '" alt="" loading="lazy"><span class="md-name">' + st.name + '</span><span class="md-desc">' + st.desc + '</span><span class="md-price">From $' + (BASE_PRICE + FANCY_UPCHARGE) + '</span></button>'; }).join('') + '</div>' +
     '</div>' +
-    '<p class="md-foot"><span class="md-swipe">Scroll for more →</span></p><p class="md-ref">Saw one you love in our <a href="gallery.html#styles" target="_blank" rel="noopener">gallery</a> or on <a href="https://www.instagram.com/trespearle/" target="_blank" rel="noopener">Instagram</a>? Pick the closest design here and tell us which one in your notes.</p>';
+    '<p class="md-foot"><span class="md-swipe">Scroll for more →</span><span class="md-pricing">$' + (BASE_PRICE + FANCY_UPCHARGE) + ' for XS, more for larger sizes. Charms +$' + CHARM_PRICE + ' each.</span></p><p class="md-ref">Saw one you love in our <a href="gallery.html#styles" target="_blank" rel="noopener">gallery</a> or on <a href="https://www.instagram.com/trespearle/" target="_blank" rel="noopener">Instagram</a>? Pick the closest design here and tell us which one in your notes.</p>';
   mdLabel.textContent = 'See ' + MORE.length + ' more designs ($' + (BASE_PRICE + FANCY_UPCHARGE) + ')';
   function setMore(open){ mdWrap.hidden = !open; mdBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); mdBtn.classList.toggle('open', open); }
   mdBtn.addEventListener('click', function(){ setMore(mdWrap.hidden); });
@@ -1261,6 +1263,7 @@ function bulkRate(n){ for (var i = 0; i < BULK_TIERS.length; i++) if (n >= BULK_
     var s = styleById(id); state.style = id;
     var isCustom = FEATURED.indexOf(id) < 0;
     grid.querySelectorAll('.style-tile').forEach(function(el){ el.classList.toggle('selected', el.dataset.style === id); });
+    var fch = document.getElementById('fancy-charm-hint'); if (fch) fch.hidden = !isCustom;
     if (typeof mdWrap !== 'undefined') { mdWrap.querySelectorAll('.md-tile').forEach(function(t){ t.classList.toggle('selected', t.dataset.style === id); }); mdBtn.classList.toggle('has-pick', isCustom); mdLabel.textContent = isCustom ? 'More designs: ' + s.name : 'See ' + MORE.length + ' more designs ($' + (BASE_PRICE + FANCY_UPCHARGE) + ')'; if (isCustom) setMore(true); var on = document.getElementById('order-notes'), isBuild = id === 'custom'; if (on) on.placeholder = isBuild ? 'e.g. Like the Bijou in the gallery, but lavender pearls with gold spacers and a heart charm.' : 'e.g. Gold spacers please. For Stevie, my 9 lb mini dachshund.'; ['custom-build-req','custom-ack-wrap'].forEach(function(x){ var el = document.getElementById(x); if (el) el.hidden = !isBuild; }); var ni = document.getElementById('notes-intro'); if (ni) ni.hidden = isBuild; }
     document.getElementById('style-name').textContent = s.name + ' · ' + s.desc;
     var main = document.getElementById('main-photo');
