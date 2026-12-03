@@ -531,6 +531,7 @@
 .bulk-banner{display:block;background:var(--cream);border:1px dashed var(--rose-2);padding:10px 14px;font-size:.84rem;color:#4a3d38;margin:-12px 0 24px;line-height:1.5}.bulk-banner b{color:var(--rose-2)}.extra-charms{margin-top:12px;display:flex;flex-direction:column;gap:8px}.extra-row{display:flex;gap:8px;align-items:center}.extra-row select{flex:1;border:1px solid var(--line);padding:10px 12px;font-size:.88rem;background:var(--cream);font-family:inherit}.extra-row button{background:#fff;border:1px solid var(--line);width:36px;height:38px;font-size:1.1rem}.add-charm-btn{background:none;border:1px dashed var(--ink);padding:9px 14px;font-size:.82rem;margin-top:12px;color:var(--ink)}.add-charm-btn[hidden]{display:none}.save-line{font-size:.82rem;color:#2e7d4f;margin:8px 0 0;min-height:1.2em}.discount-row span:last-child{color:#2e7d4f}
 .extra-row{flex-direction:column !important;align-items:stretch !important;border:1px solid var(--line);border-radius:8px;padding:10px 12px;gap:8px !important;background:var(--white)}.extra-head{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:#6c5c56}.extra-remove{background:none !important;border:none !important;width:auto !important;height:auto !important;color:var(--rose-2);text-decoration:underline;font-size:.78rem !important;text-transform:none;letter-spacing:0}.mini-tiles{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.mini-tile{flex:0 0 64px;display:flex;flex-direction:column;align-items:center;gap:3px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:0 0 4px;font-size:.62rem;line-height:1.15;color:var(--ink);overflow:hidden}.mini-tile img{width:100%;aspect-ratio:1/1;object-fit:cover}.mini-tile.other b{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1/1;background:var(--cream);color:var(--rose-2);font-family:Georgia,serif;font-weight:400;font-size:1.1rem}.mini-tile.selected{box-shadow:0 0 0 2px var(--ink);border-color:var(--ink)}.extra-row input[type=text]{width:100%}#charm-color{margin-bottom:2px}
 .charm-cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}.charm-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 0 8px !important;background:#fff;border:1px solid var(--line);font-size:.78rem;line-height:1.2;overflow:hidden;border-radius:8px;color:var(--ink)}.charm-tile img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}.charm-tile.other b{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1/1;background:var(--cream);font-family:Georgia,serif;font-size:1.6rem;color:var(--rose-2);font-weight:400}.charm-tile.selected{background:#fff !important;color:var(--ink) !important;box-shadow:0 0 0 2px var(--white),0 0 0 3px var(--ink);border-color:var(--ink)}@media(max-width:560px){.charm-cats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.charm-price-note{margin:12px 0 0;font-size:.9rem;color:#2e7d4f;min-height:1.2em}.charm-price-note b{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -677,7 +678,7 @@
           <label class="field-label" for="charm-select">Charm style</label>
           <select id="charm-select"></select>
 <div class="charm-hint" id="other-charm-hint" hidden>Describe the charm you’d like in your notes and we’ll do our best to match it. If we can’t find an exact match, we’ll use your backup, so please pick one here:<label class="field-label" for="backup-charm" style="margin:12px 0 8px">Backup charm</label><select id="backup-charm"></select></div>
-          <label class="field-label" for="charm-color" style="margin:6px 0 8px">Charm color <span class="optional">(optional)</span></label><input type="text" id="charm-color" maxlength="40" placeholder="e.g. emerald, blush, gold"><a class="gallery-link" href="gallery.html#charms">See charm examples →</a>
+          <label class="field-label" for="charm-color" style="margin:6px 0 8px">Charm color <span class="optional">(optional)</span></label><input type="text" id="charm-color" maxlength="40" placeholder="e.g. emerald, blush, gold"><a class="gallery-link" href="gallery.html#charms">See charm examples →</a><p class="charm-price-note" id="charm-price-note"></p>
         </div>
       <div class="extra-charms" id="extra-charms"></div>
 <button type="button" class="add-charm-btn" id="add-charm-btn" hidden>+ Add another charm (+$8 each)</button>
@@ -1348,6 +1349,9 @@ function qtySave(){ var el = document.getElementById('qty-save'); if (!el) retur
     var p = '$' + unitPrice().toFixed(2);
     document.getElementById('unit-total').textContent = p;
     document.getElementById('sticky-total').textContent = p; qtySave();
+    var cpn = document.getElementById('charm-price-note'), cc = charmCount();
+    if (cpn) cpn.innerHTML = cc ? ('Necklace $' + (BASE_PRICE + state.delta).toFixed(2) + ' + ' + cc + ' charm' + (cc > 1 ? 's' : '') + ' × $' + CHARM_PRICE + ' = <b>' + p + '</b>') : '';
+    var atc = document.getElementById('add-to-cart'); if (atc) atc.textContent = 'Add to Cart · ' + p;
   }
 
   selectSize(pillEls[0]);
