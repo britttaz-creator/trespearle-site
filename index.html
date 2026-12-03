@@ -534,6 +534,7 @@
 .charm-price-note{margin:12px 0 0;font-size:.9rem;color:#2e7d4f;min-height:1.2em}.charm-price-note b{color:var(--ink)}
 .extra-row .mini-tile{width:auto;height:auto;flex:0 0 72px;font-size:.66rem}.extra-row .mini-tile span{padding:0 3px}
 .st-badge{display:block;margin-top:2px;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--rose-2);font-weight:600}
+.more-styles{margin:14px 0 0;font-size:.86rem;color:#6c5c56;line-height:1.5}.more-styles a,.gallery-style-note a{color:var(--rose-2);text-decoration:underline}.gallery-style-note{margin:14px 0 0;font-size:.88rem;background:var(--cream);border:1px solid var(--line);padding:10px 12px}.style-grid{grid-template-columns:repeat(4,minmax(0,1fr)) !important}
 </style>
 </head>
 <body>
@@ -639,11 +640,8 @@
       <div class="step">
         <div class="step-head"><span class="step-num">1</span><span class="field-label">Pearl style — <strong id="style-name">Classicé</strong></span></div>
         <div class="style-grid" id="style-grid"></div>
-        <div class="custom-style-wrap" id="custom-style-wrap" hidden>
-          <label class="field-label" for="custom-style">Choose a custom design</label>
-          <select id="custom-style"></select>
-          <a class="gallery-link" href="gallery.html">See them all in the gallery →</a>
-        </div>
+        <p class="gallery-style-note" id="gallery-style-note" hidden></p>
+        <p class="more-styles">Want a different look? <a href="gallery.html#styles">See every design in the gallery</a>, then tap the one you love, or describe it in your notes.</p>
         
       </div>
 
@@ -969,7 +967,7 @@
      PRODUCT OPTIONS — edit this list to add/remove styles.
      img: photo shown when selected. dots: swatch colors.
      ========================================================= */
-  var FEATURED = ['classic','rose','noir'];
+  var FEATURED = ['classic','rose','noir','rosecrystal'];  /* the 4 tiles shown in the shop; every other design lives in the gallery */
   var STYLES = [
     {id:'classic',     name:'Classicé',    desc:'Ivory faux pearls',                              img:'assets/product-classic.jpg',    dots:['#f4efe6','#e9e1d3']},
     {id:'rose',        name:'Rosé',        desc:'Blush faux pearls',                              img:'assets/product-rose.jpg',       dots:['#f2a7b0','#e9e4f5']},
@@ -1232,19 +1230,14 @@ function bulkRate(n){ for (var i = 0; i < BULK_TIERS.length; i++) if (n >= BULK_
     grid.appendChild(b); return b;
   }
   FEATURED.forEach(function(id){ var st = styleById(id); tile(id, st.name, st.img).addEventListener('click', function(){ selectStyle(id); }); });
-  var customTile = tile('__custom', 'Custom', 'assets/style-popular-pink.jpg', ' custom-tile');
-  customTile.querySelector('.st-name').innerHTML = 'Custom <span class="caret">▾</span>';
-  var popBadge = document.createElement('span'); popBadge.className = 'st-badge'; popBadge.textContent = 'Most popular'; customTile.appendChild(popBadge);
-  var customWrap = document.getElementById('custom-style-wrap'), customSel = document.getElementById('custom-style');
-  customSel.innerHTML = STYLES.filter(function(st){ return FEATURED.indexOf(st.id) < 0; }).map(function(st){
-    return '<option value="' + st.id + '">' + st.name + (st.id === 'custom' ? '' : ' — ' + st.desc) + '</option>'; }).join('');
-  customTile.addEventListener('click', function(){ selectStyle(customSel.value); customSel.focus(); });
-  customSel.addEventListener('change', function(){ selectStyle(customSel.value); });
+  var popTile = grid.querySelector('[data-style="rosecrystal"]');
+  if (popTile) { var popBadge = document.createElement('span'); popBadge.className = 'st-badge'; popBadge.textContent = 'Most popular'; popTile.appendChild(popBadge); }
+  document.addEventListener('click', function(e){ if (e.target && e.target.id === 'gallery-style-clear') { e.preventDefault(); selectStyle('classic'); } });
   function selectStyle(id){
     var s = styleById(id); state.style = id;
     var isCustom = FEATURED.indexOf(id) < 0;
-    grid.querySelectorAll('.style-tile').forEach(function(el){ el.classList.toggle('selected', isCustom ? el.dataset.style === '__custom' : el.dataset.style === id); });
-    customWrap.hidden = !isCustom; if (isCustom) customSel.value = id;
+    grid.querySelectorAll('.style-tile').forEach(function(el){ el.classList.toggle('selected', el.dataset.style === id); });
+    var gNote = document.getElementById('gallery-style-note'); gNote.hidden = !isCustom; if (isCustom) gNote.innerHTML = 'Gallery design: <b>' + s.name + '</b>. <a href="#" id="gallery-style-clear">Choose a different style</a>';
     document.getElementById('style-name').textContent = s.name + ' · ' + s.desc;
     var main = document.getElementById('main-photo');
     main.src = s.img; main.alt = s.name + ' pearl stretch pet necklace — ' + s.desc;
